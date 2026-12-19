@@ -19,6 +19,13 @@ local Handler = {}
 local Connections = getgenv().Connections
 local Playing = nil
 
+local function Get_Crew(Player)
+    local Data = Player and Player:FindFirstChild("DataFolder")
+    local Info = Data and Data:FindFirstChild("Information")
+    local Crew = Info and Info:FindFirstChild("Crew")
+    return Crew and Crew.Value or ""
+end
+
 function Handler:CloneRef(Service: string): Instance
 	return cloneref and cloneref(game:GetService(Service)) or game:GetService(Service)
 end
@@ -85,23 +92,9 @@ function Handler:ForceField(Player: Model)
     end
 end
 
-function Handler:Is_Crew(Player: Player, Target: Player): boolean
-	if Player and Target then
-		local PlayerData = Player:FindFirstChild("DataFolder")
-		local TargetData = Target:FindFirstChild("DataFolder")
-		if PlayerData and TargetData then
-			local PlayerInfo = PlayerData:FindFirstChild("Information")
-			local TargetInfo = TargetData:FindFirstChild("Information")
-			if PlayerInfo and TargetInfo then
-				local PlayerCrew = PlayerInfo:FindFirstChild("Crew")
-				local TargetCrew = TargetInfo:FindFirstChild("Crew")
-				if PlayerCrew and TargetCrew and PlayerCrew.Value ~= "" and TargetCrew.Value ~= "" and PlayerCrew.Value == TargetCrew.Value then
-					return true
-				end
-			end
-		end
-	end
-	return false
+function Handler:Is_Crew(Player, Target)
+    local A, B = Get_Crew(Player), Get_Crew(Target)
+    return A ~= "" and A == B
 end
 
 function Handler:Cache_Tool()
