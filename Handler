@@ -249,28 +249,40 @@ function Handler:Connected(Name: string)
 end
 
 function Handler:Disconnect(Name: string | {string}, Nil: boolean)
-	if typeof(Name) == "table" then
-		for Index = 1, #Name do
-			self:Disconnect(Name[Index], Nil)
-		end
-		return
-	end
+    if typeof(Name) == "table" then
+        for Index = 1, #Name do
+            self:Disconnect(Name[Index], Nil)
+        end
+        return
+    end
 
-	if typeof(Connections[Name]) == "RBXScriptConnection" then
-		if Connections[Name].Connected then
-			Connections[Name]:Disconnect()
-		end
-	elseif typeof(Connections[Name]) == "table" then
-		for Index = 1, #Connections[Name] do
-			if typeof(Connections[Name][Index]) == "RBXScriptConnection" and Connections[Name][Index].Connected then
-				Connections[Name][Index]:Disconnect()
-			end
-		end
-	end
+    local Connection = Connections[Name]
 
-	if Nil then
-		Connections[Name] = nil
-	end
+    if typeof(Connection) == "RBXScriptConnection" then
+        if Connection.Connected then
+            Connection:Disconnect()
+        end
+		print("[Handler] Disconnected:", Name)
+    elseif typeof(Connection) == "table" then
+        if type(Connection.Disconnect) == "function" then
+            if Connection.Connected then
+                Connection:Disconnect()
+				print("[Handler] Disconnected:", Name)
+            end
+        else
+            for Index = 1, #Connection do
+                local Existing = Connection[Index]
+
+                if Existing and Existing.Connected and type(Existing.Disconnect) == "function" then
+                    Existing:Disconnect()
+                end
+            end
+        end
+    end
+
+    if Nil then
+        Connections[Name] = nil
+    end
 end
 
 function Handler:AddConnection(Name: string | table, Connection)
