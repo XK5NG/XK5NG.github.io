@@ -262,12 +262,10 @@ function Handler:Disconnect(Name: string | {string}, Nil: boolean)
         if Connection.Connected then
             Connection:Disconnect()
         end
-		print("[Handler] Disconnected:", Name)
     elseif typeof(Connection) == "table" then
         if type(Connection.Disconnect) == "function" then
             if Connection.Connected then
                 Connection:Disconnect()
-				print("[Handler] Disconnected:", Name)
             end
         else
             for Index = 1, #Connection do
