@@ -273,24 +273,25 @@ function Handler:Disconnect(Name: string | {string}, Nil: boolean)
 	end
 end
 
-function Handler:AddConnection(Name: string | table, Connection: RBXScriptConnection?)
-    if typeof(Connection) ~= "RBXScriptConnection" then 
-        return 
+function Handler:AddConnection(Name: string | table, Connection)
+    if typeof(Connection) ~= "RBXScriptConnection" and typeof(Connection) ~= "table" then
+        return
     end
-    
-	if typeof(Name) == "string" then
-		if typeof(Connections[Name]) == "RBXScriptConnection" and Connections[Name].Connected then
-			Connections[Name]:Disconnect()
-		end
-		Connections[Name] = Connection
-	elseif typeof(Name) == "table" then
-		for Index = 1, #Name do
-			if typeof(Name[Index]) == "RBXScriptConnection" and Name[Index].Connected then
-				Name[Index]:Disconnect()
-			end
-		end
-		table.insert(Name, Connection)
-	end
+
+    if typeof(Name) == "string" then
+        self:Disconnect(Name, true)
+        Connections[Name] = Connection
+    elseif typeof(Name) == "table" then
+        for Index = 1, #Name do
+            local Existing = Name[Index]
+
+            if Existing and Existing.Connected then
+                Existing:Disconnect()
+            end
+        end
+
+        table.insert(Name, Connection)
+    end
 end
 
 function Handler:Unload()
