@@ -384,20 +384,20 @@ function Handler:Equip(Tool: string)
     return Tool_Instance.Parent == Character
 end
 
-Play_Sound = function(ID, Parent, Volume)
-	local Sound = Handler:Create("Sound", {
-		SoundId = "rbxassetid://" .. ID,
-		Volume = Volume or 1,
-		Parent = Parent or Workspace
-	})
+function Handler:PlaySound(ID: number, Vol: number)
+    local Sound = Handler:Create("Sound", {
+        SoundId = "rbxassetid://" .. ID,
+        Volume = Vol,
+        Parent = workspace
+    })
 
-	Sound:Play()
+    Sound:Play()
 
-	Sound.Ended:Connect(function()
-		Sound:Destroy()
-	end)
+    Sound.Ended:Connect(function()
+        Sound:Destroy()
+    end)
 
-	return Sound
+    return Sound
 end
 
 function Handler:StopSound(Sound: any)
